@@ -39,7 +39,8 @@ export class AjustesCuentaPaciente implements OnInit {
       apellidos: [{ value: '', disabled: true }, Validators.required],
       cedula: [{ value: '', disabled: true }],
       telefono: [{ value: '', disabled: true }, Validators.required],
-      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]]
+      // Correo y cédula son de solo lectura: el backend los ignora en PUT /api/usuarios/{id} (ODO-27)
+      email: [{ value: '', disabled: true }]
     });
 
     // Extraemos el email del token de Keycloak
@@ -88,8 +89,8 @@ export class AjustesCuentaPaciente implements OnInit {
   toggleEdicion() {
     this.esEditable = !this.esEditable;
     
-    // Solo permitimos editar estos 4 campos (la cédula JAMÁS se habilita)
-    const camposPermitidos = ['nombres', 'apellidos', 'telefono', 'email'];
+    // Solo se editan estos 3 campos; correo y cédula nunca se habilitan (ODO-27)
+    const camposPermitidos = ['nombres', 'apellidos', 'telefono'];
     
     if (this.esEditable) {
       camposPermitidos.forEach(c => this.perfilForm.get(c)?.enable());
@@ -99,8 +100,7 @@ export class AjustesCuentaPaciente implements OnInit {
         this.perfilForm.patchValue({
           nombres: this.datosOriginales.nombres,
           apellidos: this.datosOriginales.apellidos,
-          telefono: this.datosOriginales.telefono,
-          email: this.datosOriginales.email
+          telefono: this.datosOriginales.telefono
         });
       }
       camposPermitidos.forEach(c => this.perfilForm.get(c)?.disable());
@@ -118,16 +118,13 @@ export class AjustesCuentaPaciente implements OnInit {
     const valoresEditados = {
       nombres: this.perfilForm.get('nombres')?.value,
       apellidos: this.perfilForm.get('apellidos')?.value,
-      telefono: this.perfilForm.get('telefono')?.value,
-      email: this.perfilForm.get('email')?.value
+      telefono: this.perfilForm.get('telefono')?.value
     };
 
     const payload = {
       ...this.datosOriginales,
       ...valoresEditados
     };
-
-    console.log("PAQUETE ENVIADO A SPRING BOOT", payload);
 
     // 2. Ejecutamos la petición
     this.usuarioService.actualizarUsuario(this.idInternoBD, payload).subscribe({
@@ -136,8 +133,9 @@ export class AjustesCuentaPaciente implements OnInit {
         this.paciente = data;
         
         this.cargando = false;
-        this.esEditable = false; // Forzamos volver al estado inicial seguro
-        this.toggleEdicion(); // Esto bloqueará los campos nuevamente
+        // Volver a solo lectura: toggleEdicion() invierte esEditable, así que parte de true
+        this.esEditable = true;
+        this.toggleEdicion();
         
         alert('Información actualizada correctamente');
         this.cdr.detectChanges(); 

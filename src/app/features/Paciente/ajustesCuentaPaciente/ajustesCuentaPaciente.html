@@ -10,7 +10,7 @@
     <div class="profile-header">
       <div class="icon-circle"><mat-icon>manage_accounts</mat-icon></div>
       <h2>Mi Perfil</h2>
-      <p>Visualiza y actualiza tu información personal de contacto.</p>
+      <p>Visualiza y actualiza tu información personal de contacto. El correo y la cédula solo los cambia el consultorio.</p>
     </div>
 
     <div class="loading-state" *ngIf="cargando">
@@ -51,7 +51,7 @@
 
         <div class="input-group full-width">
           <label>Correo Electrónico</label>
-          <div class="input-box" [class.readonly]="!esEditable">
+          <div class="input-box readonly">
             <input type="email" formControlName="email">
           </div>
         </div>
