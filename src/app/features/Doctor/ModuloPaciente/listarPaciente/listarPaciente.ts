@@ -7,6 +7,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { UsuarioService } from '../../../../core/services/usuario'; 
 import { UsuarioDTO } from '../../../../core/models/usuarioDTO'; 
 import { NavbarPanelDoctor } from '../../../../core/layout/navbarPanelDoctor/navbarPanelDoctor';
+import { DoctorActivoService } from '../../../../core/services/doctorActivo';
 
 @Component({
   selector: 'app-lista-pacientes',
@@ -20,6 +21,8 @@ export class ListaPaciente implements OnInit {
   private router = inject(Router);
   private usuarioService = inject(UsuarioService); // <-- Inyectamos el servicio correcto
   private cdr = inject(ChangeDetectorRef);
+  // La historia clínica es solo del DOCTOR (MB-15); la asistente agenda (UAT-01)
+  esAsistente = inject(DoctorActivoService).esAsistente();
 
   pacientes: UsuarioDTO[] = []; 
   pacientesFiltrados: UsuarioDTO[] = [];
@@ -70,6 +73,10 @@ export class ListaPaciente implements OnInit {
         }
       });
     }
+  }
+
+  agendarCita(id: string) {
+    this.router.navigate(['/doctor/agendar-cita', id]);
   }
 
   verDetallePaciente(id: string) {

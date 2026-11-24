@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavbarPanelDoctor } from '../../../core/layout/navbarPanelDoctor/navbarPanelDoctor'; 
 import { CitaService } from '../../../core/services/cita';
 import { AuthService } from '../../../core/services/auth';
+import { DoctorActivoService } from '../../../core/services/doctorActivo';
 
 @Component({
   selector: 'app-pag-home',
@@ -19,20 +20,23 @@ export class PagHome implements OnInit {
   private router = inject(Router);
   private citaService = inject(CitaService);
   private authService = inject(AuthService);
+  private doctorActivo = inject(DoctorActivoService);
   private cdr = inject(ChangeDetectorRef);
 
   fechaHoy: Date = new Date();
   cargandoCitas: boolean = true;
   citasHoy: any[] = []; 
-  modulos = [
-    { nombre: 'Pacientes', icono: 'people', ruta: '/doctor/pacientes' },
-    { nombre: 'Horario Laboral', icono: 'schedule', ruta: '/doctor/configuracion-horarios' },
-    { nombre: 'Agenda', icono: 'calendar_month', ruta: '/doctor/agenda' },
-    { nombre: 'Historias Clínicas', icono: 'assignment_ind', ruta: '/doctor/historias' },
-    { nombre: 'Tratamientos', icono: 'medical_services', ruta: '/doctor/tratamientos' },
-    { nombre: 'Documentos', icono: 'description', ruta: '/doctor/documentos' },
-    { nombre: 'Recordatorios', icono: 'notifications', ruta: '/doctor/recordatorios' },
+  // Cada acceso declara qué roles lo ven; deben coincidir con app.routes.ts (UAT-01, ODO-46)
+  private todosLosModulos = [
+    { nombre: 'Pacientes', icono: 'people', ruta: '/doctor/pacientes', roles: ['DOCTOR', 'ASISTENTE'] },
+    { nombre: 'Horario Laboral', icono: 'schedule', ruta: '/doctor/configuracion-horarios', roles: ['DOCTOR', 'ASISTENTE'] },
+    { nombre: 'Agenda', icono: 'calendar_month', ruta: '/doctor/agenda', roles: ['DOCTOR', 'ASISTENTE'] },
+    { nombre: 'Historias Clínicas', icono: 'assignment_ind', ruta: '/doctor/historias', roles: ['DOCTOR'] },
+    { nombre: 'Tratamientos', icono: 'medical_services', ruta: '/doctor/tratamientos', roles: ['DOCTOR'] },
+    { nombre: 'Documentos', icono: 'description', ruta: '/doctor/documentos', roles: ['DOCTOR'] },
+    { nombre: 'Recordatorios', icono: 'notifications', ruta: '/doctor/recordatorios', roles: ['DOCTOR'] },
   ];
+  modulos: { nombre: string; icono: string; ruta: string; roles: string[] }[] = [];
 
   meses: string[] = [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -40,12 +44,19 @@ export class PagHome implements OnInit {
   ];
 
   ngOnInit(): void {
+    const rolesUsuario = this.authService.obtenerRolesUsuario();
+    this.modulos = this.todosLosModulos.filter(m => m.roles.some(r => rolesUsuario.includes(r)));
     this.cargarCitasDeHoy();
   }
 
   cargarCitasDeHoy() {
-    const doctorId = this.authService.obtenerIdUsuarioLogueado();
+    this.doctorActivo.idDoctor().subscribe({
+      next: (doctorId) => this.cargarCitasDeHoyDe(doctorId),
+      error: () => { this.cargandoCitas = false; this.cdr.detectChanges(); }
+    });
+  }
 
+  private cargarCitasDeHoyDe(doctorId: string) {
     if (doctorId) {
       this.cargandoCitas = true;
       this.citaService.obtenerCitasDeHoyPorDoctor(doctorId).subscribe({

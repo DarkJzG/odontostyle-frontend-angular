@@ -7,6 +7,7 @@ import { NavbarPanelDoctor } from '../../../../core/layout/navbarPanelDoctor/nav
 import { HorarioDoctorService } from '../../../../core/services/horarioDoctor';
 import { HorarioDoctorDTO } from '../../../../core/models/horarioDoctorDTO';
 import { AuthService } from '../../../../core/services/auth';
+import { DoctorActivoService } from '../../../../core/services/doctorActivo';
 import { Router } from '@angular/router';
 
 @Component({
@@ -20,6 +21,7 @@ export class ConfiguracionHorario implements OnInit {
   private fb = inject(FormBuilder);
   private horarioService = inject(HorarioDoctorService);
   private authService = inject(AuthService);
+  private doctorActivo = inject(DoctorActivoService);
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
 
@@ -71,11 +73,14 @@ export class ConfiguracionHorario implements OnInit {
   }
 
   ngOnInit(): void {
-    this.idDoctorLogueado = this.authService.obtenerIdUsuarioLogueado();
-    if (this.idDoctorLogueado) {
-      this.cargarHorarios();
-      this.cargarAusencias();
-    }
+    // DOCTOR: su propio horario. ASISTENTE: el del doctor del consultorio (ODO-46)
+    this.doctorActivo.idDoctor().subscribe(id => {
+      this.idDoctorLogueado = id;
+      if (this.idDoctorLogueado) {
+        this.cargarHorarios();
+        this.cargarAusencias();
+      }
+    });
   }
 
   cambiarPestana(pestana: string) {
@@ -209,7 +214,11 @@ export class ConfiguracionHorario implements OnInit {
 
     this.horarioService.obtenerAusencias().subscribe({
       next: (data) => {
-        this.ausenciasActuales = data.filter(d => d.idDoctor === this.idDoctorLogueado);
+        // Las ausencias traen el id de Keycloak del doctor; la asistente tiene el id de BD.
+        // Con un solo doctor en el consultorio, la asistente ve todas (ODO-46).
+        this.ausenciasActuales = this.doctorActivo.esAsistente()
+          ? data
+          : data.filter(d => d.idDoctor === this.idDoctorLogueado);
         this.cargandoAusencias = false;
         this.cdr.detectChanges(); 
       },

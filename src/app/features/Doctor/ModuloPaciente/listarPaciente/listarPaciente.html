@@ -79,7 +79,10 @@
             </div>
           </td>
           <td class="acciones-cell">
-            <button class="btn-action btn-view" (click)="verDetallePaciente(paciente.id)" title="Ver Expediente Médico Completo">
+            <button class="btn-action btn-view" (click)="agendarCita(paciente.id)" title="Agendar una cita para este paciente">
+              <mat-icon>event_available</mat-icon> Agendar
+            </button>
+            <button class="btn-action btn-view" *ngIf="!esAsistente" (click)="verDetallePaciente(paciente.id)" title="Ver Expediente Médico Completo">
               <mat-icon>visibility</mat-icon> Historia Clinica
             </button>
             <button class="btn-action btn-delete-profile" (click)="eliminarPaciente(paciente.id, paciente.nombres)" title="Dar de Baja del Sistema">

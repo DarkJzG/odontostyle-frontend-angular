@@ -18,11 +18,13 @@ export class NavbarPanelDoctor {
 
 
   nombreDoctor: string = '';
+  esDoctor: boolean = false;
   menuAbierto: boolean = false;
 
   ngOnInit() {
     if (this.authService.estaLogueado()) {
       this.nombreDoctor = this.authService.obtenerNombreUsuario();
+      this.esDoctor = this.authService.obtenerRolesUsuario().includes('DOCTOR');
     }
   }
 

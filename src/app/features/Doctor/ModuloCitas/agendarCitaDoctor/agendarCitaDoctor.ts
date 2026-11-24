@@ -9,6 +9,7 @@ import { UsuarioService } from '../../../../core/services/usuario';
 import { CitaService } from '../../../../core/services/cita';
 import { TratamientoService } from '../../../../core/services/tratamiento';
 import { AuthService } from '../../../../core/services/auth'; // <-- IMPORTANTE
+import { DoctorActivoService } from '../../../../core/services/doctorActivo';
 import { TratamientoDTO } from '../../../../core/models/tratamientoDTO';
 
 @Component({
@@ -26,6 +27,7 @@ export class AgendarCitaDoctor implements OnInit {
   private tratamientoService = inject(TratamientoService);
   private usuarioService = inject(UsuarioService);
   private authService = inject(AuthService); // <-- Para saber quién es el doctor actual
+  private doctorActivo = inject(DoctorActivoService);
   private cdr = inject(ChangeDetectorRef);
 
   pasoActual: number = 1;
@@ -47,13 +49,25 @@ export class AgendarCitaDoctor implements OnInit {
   citaConfirmada: boolean = false;
 
   ngOnInit(): void {
-    // 1. Validar al doctor
-    this.idDoctorLogueado = this.authService.obtenerIdUsuarioLogueado();
-    if (!this.idDoctorLogueado) {
-      alert("Error crítico: Doctor no identificado.");
-      this.router.navigate(['/']);
-      return;
-    }
+    // 1. Doctor de la cita: el propio (DOCTOR) o el del consultorio (ASISTENTE, ODO-46)
+    this.doctorActivo.idDoctor().subscribe({
+      next: (id) => {
+        this.idDoctorLogueado = id;
+        if (!this.idDoctorLogueado) {
+          alert("No hay un doctor registrado para agendar la cita.");
+          this.router.navigate(['/doctor/home']);
+          return;
+        }
+        this.iniciarConDoctor();
+      },
+      error: () => {
+        alert("No se pudo identificar al doctor.");
+        this.router.navigate(['/doctor/home']);
+      }
+    });
+  }
+
+  private iniciarConDoctor(): void {
 
     // 2. Capturar al paciente de la URL
     this.idPacienteTarget = this.route.snapshot.paramMap.get('idPaciente') || '';

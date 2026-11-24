@@ -7,7 +7,7 @@
       </button>
     <div class="page-header">
       <div>
-        <h2>Agenda Clínica</h2>
+        <h2>Agenda ClÃ­nica</h2>
         <p>Monitorice su semana y gestione el flujo de pacientes.</p>
       </div>
       <button class="btn-primary" (click)="irA('/doctor/pacientes/registro')">
@@ -61,7 +61,7 @@
                        [ngClass]="{'chip-pendiente': cita.estadoVisual === 'Pendiente',
                                    'chip-completada': cita.estadoVisual === 'Completada',
                                    'chip-cancelada': cita.estadoVisual === 'Cancelada'}"
-                       [title]="cita.horaAMPM + ' � ' + cita.paciente + ' � ' + cita.tratamiento">
+                       [title]="cita.horaAMPM + ' · ' + cita.paciente + ' · ' + cita.tratamiento">
                     <span class="chip-time">{{ cita.hora24 }}</span>
                     <span class="chip-patient">{{ cita.paciente }}</span>
                     <span class="chip-treat">{{ cita.tratamiento }}</span>
@@ -76,7 +76,7 @@
       <aside class="sidebar-section">
         <div class="next-appointment-card">
           <div class="card-header">
-            <h3>Atención Actual / Próxima</h3>
+            <h3>AtenciÃ³n Actual / PrÃ³xima</h3>
             <div class="live-indicator" *ngIf="proximaCita"></div>
           </div>
 
@@ -91,7 +91,8 @@
             </div>
 
             <div class="action-buttons-grid">
-              <button class="btn-success" (click)="actualizarEstado(proximaCita.id, 'COMPLETADA')">
+              <!-- Atender exige registrar la evolución clínica: solo DOCTOR (ODO-46) -->
+              <button class="btn-success" *ngIf="!esAsistente" (click)="actualizarEstado(proximaCita.id, 'COMPLETADA')">
                 <mat-icon>check_circle</mat-icon> Marcar Atendida
               </button>
               <button class="btn-outline-danger" (click)="actualizarEstado(proximaCita.id, 'CANCELADA')">
@@ -115,12 +116,12 @@
           <mat-icon *ngIf="dialogo.tipo === 'peligro'">error_outline</mat-icon>
           <mat-icon *ngIf="dialogo.tipo === 'exito'">help_outline</mat-icon>
         </div>
-        <h3>Confirmar Acción</h3>
+        <h3>Confirmar AcciÃ³n</h3>
         <p>{{ dialogo.mensaje }}</p>
         <div class="dialog-actions">
           <button class="btn-secondary" (click)="cerrarDialogo()">No, cancelar</button>
           <button class="btn-primary" [class.btn-danger]="dialogo.tipo === 'peligro'" [class.btn-success]="dialogo.tipo === 'exito'" (click)="dialogo.accionConfirmar()">
-            Sí, confirmar
+            SÃ­, confirmar
           </button>
         </div>
       </div>
@@ -131,7 +132,7 @@
       
       <div class="modal-header-medical">
         <div>
-          <h3>Registro de Evolución Odontológica</h3>
+          <h3>Registro de EvoluciÃ³n OdontolÃ³gica</h3>
           <p *ngIf="citaAAtender">Paciente: <strong>{{ citaAAtender.paciente }}</strong> ({{ citaAAtender.tratamiento }})</p>
         </div>
         <button class="btn-close-modal" [disabled]="guardandoEvolucion" (click)="cerrarModalEvolucion()">
@@ -142,37 +143,37 @@
       <div class="modal-body-medical">
         
         <div class="input-group-medical">
-          <label>Descripción del Procedimiento Ejecutado *</label>
+          <label>DescripciÃ³n del Procedimiento Ejecutado *</label>
           <textarea 
             [(ngModel)]="formularioEvolucion.descripcionProcedimiento" 
             rows="4" 
             placeholder="Describa de forma detallada las intervenciones, cavidades tratadas, anestesia utilizada, materiales empleados, etc..."
             [disabled]="guardandoEvolucion">
           </textarea>
-          <small class="helper-input-text">Mínimo 10 caracteres. Esta nota se indexará directo en la historia clínica.</small>
+          <small class="helper-input-text">MÃ­nimo 10 caracteres. Esta nota se indexarÃ¡ directo en la historia clÃ­nica.</small>
         </div>
 
         <div class="input-group-medical">
-          <label>Prescripción Médica / Receta (Opcional)</label>
+          <label>PrescripciÃ³n MÃ©dica / Receta (Opcional)</label>
           <textarea 
             [(ngModel)]="formularioEvolucion.prescripcionMedica" 
             rows="3" 
-            placeholder="Ej: Amoxicilina 500mg cada 8 horas por 5 días. Paracetamol 1g en caso de dolor."
+            placeholder="Ej: Amoxicilina 500mg cada 8 horas por 5 dÃ­as. Paracetamol 1g en caso de dolor."
             [disabled]="guardandoEvolucion">
           </textarea>
         </div>
 
         <div class="input-group-medical">
-          <label>Observaciones Clínicas Posteriores (Opcional)</label>
+          <label>Observaciones ClÃ­nicas Posteriores (Opcional)</label>
           <input 
             type="text" 
             [(ngModel)]="formularioEvolucion.observaciones" 
-            placeholder="Ej: Paciente presenta ligera sensibilidad al frío o requiere control radiográfico."
+            placeholder="Ej: Paciente presenta ligera sensibilidad al frÃ­o o requiere control radiogrÃ¡fico."
             [disabled]="guardandoEvolucion">
         </div>
 
         <div class="input-group-medical">
-          <label>Fecha Sugerida para Próxima Cita (Opcional)</label>
+          <label>Fecha Sugerida para PrÃ³xima Cita (Opcional)</label>
         </div>
 
         <div class="toggle-schedule-group">
@@ -182,7 +183,7 @@
           </label>
           <div class="toggle-text">
             <strong>Agendar siguiente turno inmediatamente</strong>
-            <p>Al guardar, el sistema abrirá el módulo de agendamiento para este paciente.</p>
+            <p>Al guardar, el sistema abrirÃ¡ el mÃ³dulo de agendamiento para este paciente.</p>
           </div>
         </div>
 

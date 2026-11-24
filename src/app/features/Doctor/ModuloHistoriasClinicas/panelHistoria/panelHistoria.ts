@@ -64,6 +64,10 @@ export class PanelHistoria implements OnInit {
     this.pestanaActiva = pestana;
   }
 
+  agendarCita() {
+    this.router.navigate(['/doctor/agendar-cita', this.idUsuario]);
+  }
+
   volverAlDirectorio() {
     this.router.navigate(['/doctor/pacientes']);
   }

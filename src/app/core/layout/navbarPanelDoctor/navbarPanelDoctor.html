@@ -10,8 +10,8 @@
     </span>
     
     <div class="user-info">
-      <span class="name">Dr. {{ nombreDoctor }}</span>
-      <span class="role">Odontólogo General</span>
+      <span class="name">{{ esDoctor ? 'Dr. ' : '' }}{{ nombreDoctor }}</span>
+      <span class="role">{{ esDoctor ? 'Odontólogo General' : 'Asistente' }}</span>
     </div>
     <button class="btn-logout" (click)="cerrarSesion()" title="Cerrar Sesión">Salir</button>
   </div>

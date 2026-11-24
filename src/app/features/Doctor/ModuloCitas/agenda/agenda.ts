@@ -9,6 +9,7 @@ import { NavbarPanelDoctor } from '../../../../core/layout/navbarPanelDoctor/nav
 import { CitaService } from '../../../../core/services/cita';
 import { HorarioDoctorService } from '../../../../core/services/horarioDoctor';
 import { AuthService } from '../../../../core/services/auth';
+import { DoctorActivoService } from '../../../../core/services/doctorActivo';
 import { EvolucionService } from '../../../../core/services/evolucion';
 import {EvolucionDTO} from '../../../../core/models/evolucionDTO';
 
@@ -31,6 +32,8 @@ export class AgendaDoctor implements OnInit {
   private citaService = inject(CitaService);
   private horarioService = inject(HorarioDoctorService);
   private authService = inject(AuthService);
+  private doctorActivo = inject(DoctorActivoService);
+  esAsistente = this.doctorActivo.esAsistente();
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private evolucionService = inject(EvolucionService);
@@ -92,7 +95,10 @@ export class AgendaDoctor implements OnInit {
   }
 
   cargarDatosAgenda() {
-    const idDoctor = this.authService.obtenerIdUsuarioLogueado();
+    this.doctorActivo.idDoctor().subscribe(idDoctor => this.cargarDatosAgendaDe(idDoctor));
+  }
+
+  private cargarDatosAgendaDe(idDoctor: string) {
     if (!idDoctor) return;
 
     this.cargando = true;

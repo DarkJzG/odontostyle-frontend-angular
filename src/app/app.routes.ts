@@ -28,7 +28,7 @@ export const routes: Routes = [
   { path: 'doctor/home', 
     component: PagHome, 
     canActivate: [roleGuard], 
-    data: { roles: ['DOCTOR'] } },
+    data: { roles: ['DOCTOR', 'ASISTENTE'] } },
 
   //Modulo Pacientes
   { path: 'doctor/pacientes', 
@@ -67,18 +67,18 @@ export const routes: Routes = [
   { path: 'doctor/configuracion-horarios', 
     component: ConfiguracionHorario, 
     canActivate: [roleGuard], 
-    data: { roles: ['DOCTOR'] } },
+    data: { roles: ['DOCTOR', 'ASISTENTE'] } },
 
   //Modulo Citas
   { path: 'doctor/agenda', 
     component: AgendaDoctor, 
     canActivate: [roleGuard], 
-    data: { roles: ['DOCTOR'] } },
+    data: { roles: ['DOCTOR', 'ASISTENTE'] } },
   
   { path: 'doctor/agendar-cita/:idPaciente', 
     component: AgendarCitaDoctor, 
     canActivate: [roleGuard], 
-    data: { roles: ['DOCTOR'] } },
+    data: { roles: ['DOCTOR', 'ASISTENTE'] } },
 
   //Modulo Documentos
   { path: 'doctor/documentos', 
