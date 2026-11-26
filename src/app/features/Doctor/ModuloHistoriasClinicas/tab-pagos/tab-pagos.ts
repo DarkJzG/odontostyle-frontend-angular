@@ -212,6 +212,25 @@ export class TabPagos implements OnInit {
     return Math.max(0, Number(cuenta.montoTotal) - Number(cuenta.totalPagado) - Number(cuenta.totalPendiente));
   }
 
+  /**
+   * Citas a las que se puede asociar un abono en esta cuenta (UAT de Johan 26-nov; misma regla que el backend):
+   * atendidas o de hoy, sin faltas ni futuras, y sin un abono vigente en la misma cuenta.
+   */
+  citasParaAbono(cuenta: CuentaDTO): CitaResponseDTO[] {
+    const hoy = this.hoyISO();
+    const conAbono = new Set(cuenta.abonos.filter(a => !a.anulado && a.citaId).map(a => a.citaId));
+    return this.citas.filter(c => {
+      const fecha = (c.fechaHoraInicio || '').substring(0, 10);
+      const valida = c.estado === 'COMPLETADA' || (c.estado === 'PENDIENTE' && fecha === hoy);
+      return valida && !conAbono.has(c.id);
+    });
+  }
+
+  private hoyISO(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   etiquetaCita(c: CitaResponseDTO): string {
     return `${c.fechaHoraInicio.substring(0, 10)} · ${c.nombreTratamiento} (${c.estado})`;
   }
