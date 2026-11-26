@@ -174,6 +174,8 @@
 
         <div class="input-group-medical">
           <label>Fecha Sugerida para Próxima Cita (Opcional)</label>
+          <!-- Columna "próxima fecha" de la ficha de controles -->
+          <input type="date" [(ngModel)]="formularioEvolucion.proximaCitaSugerida" [disabled]="guardandoEvolucion">
         </div>
 
         <div class="toggle-schedule-group">
@@ -184,6 +186,30 @@
           <div class="toggle-text">
             <strong>Agendar siguiente turno inmediatamente</strong>
             <p>Al guardar, el sistema abrirá el módulo de agendamiento para este paciente.</p>
+          </div>
+        </div>
+
+        <!-- Ficha de controles (26-nov): abono de esta consulta, enlazado a la cita -->
+        <div class="input-group-medical abono-consulta">
+          <label class="check-abono">
+            <input type="checkbox" [(ngModel)]="abonoConsulta.registrar" [disabled]="guardandoEvolucion || !cuentasPaciente.length">
+            Registrar abono de esta consulta
+          </label>
+          <small class="helper-input-text" *ngIf="!cuentasPaciente.length">
+            El paciente no tiene cuentas activas. Créelas en la pestaña Pagos de su historia.
+          </small>
+          <div class="abono-campos" *ngIf="abonoConsulta.registrar">
+            <select [(ngModel)]="abonoConsulta.cuentaId" (ngModelChange)="alElegirCuentaAbono()" [disabled]="guardandoEvolucion">
+              <option value="" disabled>Cuenta...</option>
+              <option *ngFor="let c of cuentasPaciente" [value]="c.id">
+                {{ c.descripcion }} · saldo {{ c.saldo | currency:'USD':'symbol':'1.2-2' }}
+              </option>
+            </select>
+            <input type="number" min="0.01" step="0.01" placeholder="Monto" [(ngModel)]="abonoConsulta.monto" [disabled]="guardandoEvolucion">
+            <select [(ngModel)]="abonoConsulta.estado" [disabled]="guardandoEvolucion">
+              <option value="PAGADO">Pagado (verificado)</option>
+              <option value="PENDIENTE_DE_PAGO">Pendiente de verificar</option>
+            </select>
           </div>
         </div>
 

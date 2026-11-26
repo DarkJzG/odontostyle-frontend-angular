@@ -157,3 +157,10 @@ input:disabled + .slider { opacity: 0.5; cursor: not-allowed; }
 input:checked + .slider:before { transform: translateX(22px); }
 .slider.round { border-radius: 24px; }
 .slider.round:before { border-radius: 50%; }
+
+/* Abono de la consulta (ficha de controles) */
+.abono-consulta { border-top: 1px dashed #e2e8f0; padding-top: 0.8rem; }
+.check-abono { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; cursor: pointer; }
+.check-abono input { width: auto; }
+.abono-campos { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 0.6rem; margin-top: 0.6rem; }
+.abono-campos select, .abono-campos input { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; }

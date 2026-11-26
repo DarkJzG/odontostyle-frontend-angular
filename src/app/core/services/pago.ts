@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CrearCuentaRequest, CuentaDTO, RegistrarAbonoRequest, ResumenPagosDTO } from '../models/pagoDTO';
+import { CrearCuentaRequest, CuentaDTO, FichaControlesDTO, RegistrarAbonoRequest, ResumenPagosDTO } from '../models/pagoDTO';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +14,11 @@ export class PagoService {
 
   obtenerResumenPaciente(pacienteId: string): Observable<ResumenPagosDTO> {
     return this.http.get<ResumenPagosDTO>(`${this.apiUrl}/pacientes/${pacienteId}/cuentas`);
+  }
+
+  /** Ficha de controles: citas atendidas + evolución + abonos + saldo restante. */
+  obtenerFichaControles(pacienteId: string): Observable<FichaControlesDTO> {
+    return this.http.get<FichaControlesDTO>(`${this.apiUrl}/pacientes/${pacienteId}/controles`);
   }
 
   crearCuenta(request: CrearCuentaRequest): Observable<CuentaDTO> {

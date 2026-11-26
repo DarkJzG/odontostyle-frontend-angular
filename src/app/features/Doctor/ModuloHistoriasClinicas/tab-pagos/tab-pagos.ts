@@ -9,7 +9,7 @@ import { TratamientoService } from '../../../../core/services/tratamiento';
 import { CitaService } from '../../../../core/services/cita';
 import { TratamientoDTO } from '../../../../core/models/tratamientoDTO';
 import { CitaResponseDTO } from '../../../../core/models/citaDTO';
-import { AbonoDTO, CuentaDTO, EstadoAbono, ResumenPagosDTO } from '../../../../core/models/pagoDTO';
+import { AbonoDTO, CuentaDTO, EstadoAbono, FichaControlesDTO, ResumenPagosDTO } from '../../../../core/models/pagoDTO';
 
 interface FormCuenta {
   tratamientoId: number | null;
@@ -43,6 +43,7 @@ export class TabPagos implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   resumen: ResumenPagosDTO | null = null;
+  ficha: FichaControlesDTO | null = null;
   tratamientos: TratamientoDTO[] = [];
   citas: CitaResponseDTO[] = [];
 
@@ -77,6 +78,7 @@ export class TabPagos implements OnInit {
 
   cargarResumen() {
     this.cargando = true;
+    this.cargarFicha();
     this.pagoService.obtenerResumenPaciente(this.idUsuario).subscribe({
       next: (data) => {
         this.resumen = data;
@@ -91,6 +93,14 @@ export class TabPagos implements OnInit {
         this.cargando = false;
         this.mostrarError(err, 'No se pudo cargar la información de pagos.');
       }
+    });
+  }
+
+  /** Ficha de controles: se recarga junto con el resumen tras cada cambio de cuentas o abonos. */
+  cargarFicha() {
+    this.pagoService.obtenerFichaControles(this.idUsuario).subscribe({
+      next: (data) => { this.ficha = data; this.cdr.detectChanges(); },
+      error: () => { this.ficha = null; this.cdr.detectChanges(); }
     });
   }
 

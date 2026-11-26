@@ -186,4 +186,55 @@
       </div>
     </div>
   </div>
+  <!-- Ficha de controles: la ficha de ortodoncia en papel, enlazada a la evolución de cada cita -->
+  <div class="ficha-controles" *ngIf="ficha">
+    <h4 class="section-title">Ficha de controles</h4>
+    <p class="ayuda" *ngIf="!ficha.controles.length">Aún no hay consultas atendidas ni abonos registrados.</p>
+    <div class="tabla-scroll" *ngIf="ficha.controles.length">
+      <table class="tabla-ficha">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Próxima fecha</th>
+            <th>Abono</th>
+            <th>Saldo restante</th>
+            <th *ngIf="ficha.incluyeObservaciones">Observación</th>
+            <th>Verificado (P)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of ficha.controles" [class.sin-cita]="!c.citaId">
+            <td>
+              {{ c.fecha | date:'dd/MM/yyyy' }}
+              <small class="detalle" *ngIf="c.tratamiento">{{ c.tratamiento }}</small>
+              <small class="detalle" *ngIf="!c.citaId">Abono sin consulta</small>
+            </td>
+            <td>{{ c.proximaFecha ? (c.proximaFecha | date:'dd/MM/yyyy') : '—' }}</td>
+            <td>
+              <ng-container *ngIf="c.abonos.length; else sinAbono">
+                <div *ngFor="let a of c.abonos">
+                  {{ a.monto | currency:'USD':'symbol':'1.2-2' }}
+                  <small class="detalle">{{ a.cuenta }}</small>
+                </div>
+              </ng-container>
+              <ng-template #sinAbono>—</ng-template>
+              <small class="detalle" *ngIf="c.notaPago">{{ c.notaPago }}</small>
+            </td>
+            <td class="monto">{{ c.saldoRestante | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td *ngIf="ficha.incluyeObservaciones" class="observacion">{{ c.observacion || '—' }}</td>
+            <td>
+              <span class="badge-p ok" *ngIf="c.pagoVerificado" [title]="'Aprobado por ' + (c.abonos[0]?.aprobadoPor || '')">
+                P · {{ c.abonos[0]?.aprobadoPor }}
+              </span>
+              <span class="badge-p pendiente" *ngIf="c.abonadoPendiente > 0">
+                Pendiente {{ c.abonadoPendiente | currency:'USD':'symbol':'1.2-2' }}
+              </span>
+              <span *ngIf="!c.abonos.length">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ayuda" *ngIf="!ficha.incluyeObservaciones">La observación clínica de cada consulta solo la ve el doctor.</p>
+  </div>
 </div>

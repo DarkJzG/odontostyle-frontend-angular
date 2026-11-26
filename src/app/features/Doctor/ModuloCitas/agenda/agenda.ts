@@ -12,6 +12,8 @@ import { AuthService } from '../../../../core/services/auth';
 import { DoctorActivoService } from '../../../../core/services/doctorActivo';
 import { EvolucionService } from '../../../../core/services/evolucion';
 import {EvolucionDTO} from '../../../../core/models/evolucionDTO';
+import { PagoService } from '../../../../core/services/pago';
+import { CuentaDTO, EstadoAbono } from '../../../../core/models/pagoDTO';
 
 interface CeldaAgenda {
   diaDate: Date;
@@ -37,6 +39,12 @@ export class AgendaDoctor implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private evolucionService = inject(EvolucionService);
+  private pagoService = inject(PagoService);
+
+  // Ficha de controles (26-nov): abono opcional de la consulta, enlazado a la cita que se atiende
+  cuentasPaciente: CuentaDTO[] = [];
+  abonoConsulta: { registrar: boolean; cuentaId: string; monto: number | null; estado: EstadoAbono } =
+    { registrar: false, cuentaId: '', monto: null, estado: 'PAGADO' };
 
   cargando: boolean = true; 
   citasTotales: any[] = [];
@@ -251,6 +259,7 @@ export class AgendaDoctor implements OnInit {
         proximaCitaSugerida: null
       };
       this.agendarProximaAutomaticamente = false;
+      this.prepararAbonoConsulta(this.citaAAtender?.idPaciente);
       this.modalEvolucionVisible = true;
       this.cdr.detectChanges();
     }
@@ -288,27 +297,39 @@ export class AgendaDoctor implements OnInit {
       return;
     }
 
+    const abono = this.abonoConsulta;
+    if (abono.registrar && (!abono.cuentaId || !abono.monto || abono.monto <= 0)) {
+      alert('Para registrar el abono de esta consulta elija la cuenta e ingrese un monto mayor que cero.');
+      return;
+    }
+
     this.guardandoEvolucion = true;
     this.cdr.detectChanges();
 
-    if (!this.formularioEvolucion.proximaCitaSugerida) {
-      this.formularioEvolucion.proximaCitaSugerida = null;
-    } else {
-      this.formularioEvolucion.proximaCitaSugerida = `${this.formularioEvolucion.proximaCitaSugerida}T00:00:00`;
-    }
+    // Copia para no alterar el formulario si hay que reintentar (antes se añadía T00:00:00 dos veces)
+    const proxima = this.formularioEvolucion.proximaCitaSugerida;
+    const payload: EvolucionDTO = {
+      ...this.formularioEvolucion,
+      proximaCitaSugerida: proxima ? `${proxima}T00:00:00` : null
+    };
 
-    this.evolucionService.registrarEvolucion(this.formularioEvolucion).subscribe({
+    const idCitaAtendida = this.formularioEvolucion.idCita;
+    this.evolucionService.registrarEvolucion(payload).subscribe({
       next: () => {
-        this.guardandoEvolucion = false;
-        this.modalEvolucionVisible = false;
-        if (this.agendarProximaAutomaticamente && this.citaAAtender) {
-           const idPaciente = this.citaAAtender.idPaciente || this.citaAAtender.pacienteId; 
-           this.router.navigate(['/doctor/agendar-cita', this.citaAAtender.idPaciente]);
+        if (abono.registrar && abono.monto) {
+          this.pagoService.registrarAbono(abono.cuentaId, {
+            fecha: null, monto: abono.monto, citaId: idCitaAtendida, observacion: null, estado: abono.estado
+          }).subscribe({
+            next: () => this.finalizarConsulta(),
+            error: (err) => {
+              alert('La evolución se guardó, pero el abono no: ' + (err?.error?.message || 'error del servidor')
+                + '. Regístrelo desde la pestaña Pagos del paciente.');
+              this.finalizarConsulta();
+            }
+          });
         } else {
-           alert('Evolución clínica registrada e historial actualizado correctamente.');
-           this.cargarDatosAgenda(); 
+          this.finalizarConsulta();
         }
-        this.citaAAtender = null;
       },
       error: (err) => {
         this.guardandoEvolucion = false;
@@ -316,6 +337,44 @@ export class AgendaDoctor implements OnInit {
         alert('Error al guardar la evolución médica en el servidor.');
       }
     });
+  }
+
+  /** Cuentas activas del paciente para el abono opcional de la consulta (ficha de controles). */
+  private prepararAbonoConsulta(idPaciente: string | undefined) {
+    this.abonoConsulta = { registrar: false, cuentaId: '', monto: null, estado: 'PAGADO' };
+    this.cuentasPaciente = [];
+    if (!idPaciente) return;
+    this.pagoService.obtenerResumenPaciente(idPaciente).subscribe({
+      next: (resumen) => {
+        this.cuentasPaciente = resumen.cuentas.filter(c => c.estado === 'ACTIVA');
+        if (this.cuentasPaciente.length === 1) {
+          this.abonoConsulta.cuentaId = this.cuentasPaciente[0].id;
+          this.abonoConsulta.monto = this.cuentasPaciente[0].cuotaSugerida;
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => { this.cuentasPaciente = []; }
+    });
+  }
+
+  alElegirCuentaAbono() {
+    const cuenta = this.cuentasPaciente.find(c => c.id === this.abonoConsulta.cuentaId);
+    if (cuenta && !this.abonoConsulta.monto) {
+      this.abonoConsulta.monto = cuenta.cuotaSugerida;
+    }
+  }
+
+  private finalizarConsulta() {
+    this.guardandoEvolucion = false;
+    this.modalEvolucionVisible = false;
+    if (this.agendarProximaAutomaticamente && this.citaAAtender) {
+      this.router.navigate(['/doctor/agendar-cita', this.citaAAtender.idPaciente]);
+    } else {
+      alert('Evolución clínica registrada e historial actualizado correctamente.');
+      this.cargarDatosAgenda();
+    }
+    this.citaAAtender = null;
+    this.cdr.detectChanges();
   }
 
   cerrarModalEvolucion() {

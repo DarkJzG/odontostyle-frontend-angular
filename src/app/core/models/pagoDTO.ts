@@ -59,6 +59,42 @@ export interface CrearCuentaRequest {
   cuotaSugerida: number | null;
 }
 
+// Ficha de controles (reemplaza la ficha de ortodoncia en papel; decisión de Johan 26-nov)
+export interface AbonoControlDTO {
+  id: string;
+  cuentaId: string;
+  cuenta: string;
+  fecha: string;
+  monto: number;
+  estado: EstadoAbono;
+  registradoPor: string | null;
+  aprobadoPor: string | null;   // reemplaza la "P" y la firma
+  aprobadoEn: string | null;
+}
+
+export interface ControlFichaDTO {
+  fecha: string;                // yyyy-MM-dd
+  citaId: string | null;        // null = abono sin cita (p. ej. la entrada)
+  tratamiento: string | null;
+  proximaFecha: string | null;  // de la evolución
+  observacion: string | null;   // de la evolución; solo llega al DOCTOR
+  notaPago: string | null;
+  abonos: AbonoControlDTO[];
+  abonadoPagado: number;
+  abonadoPendiente: number;
+  saldoRestante: number;
+  pagoVerificado: boolean;
+}
+
+export interface FichaControlesDTO {
+  pacienteId: string;
+  totalCuentas: number;
+  totalPagado: number;
+  saldo: number;
+  incluyeObservaciones: boolean;
+  controles: ControlFichaDTO[];
+}
+
 export interface RegistrarAbonoRequest {
   fecha: string | null;
   monto: number;
